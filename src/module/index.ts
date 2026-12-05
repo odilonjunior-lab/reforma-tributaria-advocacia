@@ -1,0 +1,11 @@
+export { calcularHonorarios, hipoteseValorUai } from "../domain/calculator";
+export { revisarContrato } from "../domain/revisor";
+export { avaliarDiagnostico, RESPOSTAS_INICIAIS } from "../domain/diagnostico";
+export { classificarEventos, alertasAtivos } from "../domain/calendario";
+export { parametrosPadrao, parametrosValidos } from "../data/parametros";
+export { MINUTAS, EXEMPLO_PROBLEMATICO, preencherMinuta } from "../data/clausulas";
+export { createMockAdvocaciaOS } from "../adapters/mock";
+export { createProductionAdapter } from "../adapters/producao";
+export { REFERENCIA_ADVOCACIAOS } from "../adapters/referencia";
+export type { AdvocaciaOSAdapter, NovaProposta, PropostaHonorarios } from "../adapters/tipos";
+export type { EntradaCalculadora, Parametros, SaidaCalculo } from "../domain/types";
