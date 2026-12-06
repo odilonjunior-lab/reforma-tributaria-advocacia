@@ -1,4 +1,5 @@
 import { parametrosPadrao } from "../data/parametros";
+import { destacarDocumento } from "../motor/destaque";
 import { ANOS_TRANSICAO } from "./types";
 import type {
   AnoTransicao,
@@ -243,6 +244,18 @@ function linhaDoAno(ano: AnoTransicao, entrada: EntradaCalculadora, parametros: 
     observacoes.push("O crédito de insumos reduz o que o escritório recolhe. Não reduz o destaque feito ao cliente.");
   }
 
+  const partesIbs = repartirIbs(ano, destaqueZeradoNoSimples ? 0 : ibsEfetiva)
+  const documentoFiscal = {
+    ...destacarDocumento({
+      ano,
+      base,
+      aliquotaCbs: destaqueZeradoNoSimples ? 0 : cbsEfetiva,
+      aliquotaIbsUf: partesIbs.uf,
+      aliquotaIbsMun: partesIbs.mun,
+    }),
+    nota: partesIbs.nota,
+  }
+
   return {
     ano,
     cbsAliquotaCheia: cbsCheia,
@@ -266,6 +279,7 @@ function linhaDoAno(ano: AnoTransicao, entrada: EntradaCalculadora, parametros: 
     liquidoEscritorio,
     remessa,
     efeitoCliente: efeitoCliente(entrada.cliente, entrada.regime, porFora, clientePaga, base),
+    documentoFiscal,
     referenciaRegular,
     cbsProvisoria,
     ibsEstimada,
@@ -273,6 +287,28 @@ function linhaDoAno(ano: AnoTransicao, entrada: EntradaCalculadora, parametros: 
     observacoes,
     citacaoIds: [...new Set(citacaoIds)],
   };
+}
+
+function repartirIbs(ano: number, ibs: number): { uf: number; mun: number; nota: string } {
+  if (ano === 2026) {
+    return {
+      uf: ibs,
+      mun: 0,
+      nota: "Em 2026 a tabela da Receita põe o IBS de referência de 0,10% na UF e zero no município. A soma continua 0,10%.",
+    }
+  }
+  if (ano === 2027 || ano === 2028) {
+    return {
+      uf: ibs / 2,
+      mun: ibs / 2,
+      nota: "Em 2027 e 2028 a Receita não publica alíquota de referência. O IBS de teste de 0,1% foi dividido meio a meio entre UF e município.",
+    }
+  }
+  return {
+    uf: ibs,
+    mun: 0,
+    nota: "De 2029 em diante o IBS estimado não tem partilha oficial na tabela da Receita. O documento lança a alíquota inteira na UF.",
+  }
 }
 
 function efeitoCliente(
@@ -345,6 +381,7 @@ function premissas(entrada: EntradaCalculadora): string[] {
     "Em 2027 e 2028 a fórmula é: alíquota de referência menos 0,1 ponto percentual e, se couber, redução de 30% sobre essa alíquota.",
     "Por padrão, a redução de 30% não se aplica às alíquotas-teste de 2026 nem ao IBS de 0,1% de 2027 e 2028.",
     "De 2029 a 2033 a CBS repete a referência de 2027 como projeção, e o IBS pleno é estimativa.",
+    "O valor do documento fiscal sai do motor CBS/IBS, com o arredondamento da calculadora da Receita (alíquota com quatro casas, valor com duas, HALF_EVEN).",
   ];
   if (!entrada.reducaoArt127) {
     linhas.push("A redução de 30% está desligada nesta simulação. A alíquota usada é a cheia do período.");

@@ -1,4 +1,6 @@
 export { calcularHonorarios, hipoteseValorUai } from "../domain/calculator";
+export { calcularOperacao, calcularBaseUnificada, destacarDocumento, reducaoArt127, FONTE_RECEITA } from "../motor";
+export type { EntradaOperacao, SaidaOperacao, DocumentoFiscal } from "../motor";
 export { revisarContrato } from "../domain/revisor";
 export { avaliarDiagnostico, RESPOSTAS_INICIAIS } from "../domain/diagnostico";
 export { classificarEventos, alertasAtivos } from "../domain/calendario";

@@ -235,6 +235,11 @@ export function Honorarios() {
               </div>
             </dl>
             <p>{linha.efeitoCliente.nota}</p>
+            <p>
+              No documento fiscal, com o arredondamento da calculadora da Receita ({linha.documentoFiscal.cClassTrib},{" "}
+              {linha.documentoFiscal.artigo}): CBS {formatBRL(Number(linha.documentoFiscal.vCBS))} e IBS{" "}
+              {formatBRL(Number(linha.documentoFiscal.vIBS))}. {linha.documentoFiscal.nota}
+            </p>
             {linha.referenciaRegular ? (
               <p>
                 Referência de regime regular, que não é o DAS: por fora de {formatBRL(linha.referenciaRegular.porFora)} e

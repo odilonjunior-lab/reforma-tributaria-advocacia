@@ -235,6 +235,18 @@ describe("regras da calculadora", () => {
     expect(saida.ok).toBe(false);
   });
 
+  it("publica CBS e IBS do documento com o arredondamento da Receita", () => {
+    const linha = ano(calcularHonorarios(entrada({ issAliquota: 0 })), 2027);
+    expect(linha.documentoFiscal.cClassTrib).toBe("000001");
+    expect(linha.documentoFiscal.vCBS).toMatch(/^\d+\.\d{2}$/);
+    expect(Number(linha.documentoFiscal.vCBS)).toBeCloseTo(linha.base * linha.cbsAliquotaEfetiva, 1);
+    expect(Number(linha.documentoFiscal.vIBSUF)).toBeCloseTo(Number(linha.documentoFiscal.vIBSMun), 2);
+    const teste = ano(calcularHonorarios(entrada({ issAliquota: 0 })), 2026);
+    expect(teste.documentoFiscal.vIBSMun).toBe("0.00");
+    expect(Number(teste.documentoFiscal.vCBS)).toBeGreaterThan(0);
+    expect(teste.porFora).toBe(0);
+  });
+
   it("administração pública não recebe crédito e cita o reequilíbrio administrativo", () => {
     const linha = ano(calcularHonorarios(entrada({ cliente: "administracao_publica", issAliquota: 0 })), 2027);
     expect(linha.efeitoCliente.fator).toBe(0);
