@@ -1,3 +1,5 @@
+import type { DocumentoFiscal } from "../motor/destaque";
+
 export const ANOS_TRANSICAO = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033] as const;
 export type AnoTransicao = (typeof ANOS_TRANSICAO)[number];
 
@@ -147,6 +149,7 @@ export interface LinhaAno {
   liquidoEscritorio: number;
   remessa: number;
   efeitoCliente: EfeitoCliente;
+  documentoFiscal: DocumentoFiscal & { nota: string };
   referenciaRegular: ReferenciaRegular | null;
   cbsProvisoria: boolean;
   ibsEstimada: boolean;

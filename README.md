@@ -62,11 +62,27 @@ A proposal saved through the mock adapter:
 
 ![Saved fee proposals in the demo shell](docs/screenshots/09-propostas.png)
 
-## How to run
+## Início rápido (português)
 
-Requirements: Node.js 22.
+Requisitos: Node.js 22. Não é preciso Java.
 
 ```bash
+git clone https://github.com/odilonjunior-lab/reforma-tributaria-advocacia.git
+cd reforma-tributaria-advocacia
+npm install
+npm test
+npm run dev
+```
+
+Abra `http://127.0.0.1:5173/`. O motor de CBS, IBS e Imposto Seletivo fica em `src/motor` e roda no mesmo `npm test`. A saída esperada termina com todos os testes passando, inclusive os 262 itens do gabarito da Receita Federal. Detalhe e divergências: [docs/DIVERGENCIAS.md](docs/DIVERGENCIAS.md).
+
+## How to run
+
+Requirements: Node.js 22 (this tree was checked on 22.23.5). Java is not required.
+
+```bash
+git clone https://github.com/odilonjunior-lab/reforma-tributaria-advocacia.git
+cd reforma-tributaria-advocacia
 npm install
 npm test
 npm run dev
@@ -74,7 +90,17 @@ npm run dev
 
 Open `http://127.0.0.1:5173/`. One command after install is `npm run dev` (also available as `npm start`).
 
-`npm test` runs the calculator, diagnostic, reviewer, calendar, and adapter tests (Vitest). `npm run build` typechecks and writes a static site to `dist/`.
+`npm test` runs Vitest: the fee calculator, the diagnostic, the reviewer, the calendar, the adapter guard, and the CBS/IBS/IS engine. A clean run finishes with every test passing and no failed files. The engine file `src/motor/receita.test.ts` includes one test that compares 262 Receita regression items field by field, one test for the six government-purchase scenarios, and the worked example from the Receita docs (rice, beer with the selective tax, education). `npm run build` typechecks and writes a static site to `dist/`.
+
+## Tax engine
+
+`src/motor` is a framework-free TypeScript calculator for CBS, IBS and, when the item carries a rate, the selective tax (Imposto Seletivo). The fee screen calls `destacarDocumento` so the invoice amounts use the same rounding as the Receita Federal calculator: exact arithmetic, half-even, four decimal places on the rate and two on the money. Rates and treatments live in `src/motor/dados/tabelas.json` and can be edited there.
+
+The tables, expressions and fixtures are taken from [ReceitaFederal/calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) at commit `0d4b073da96db8d015e50736d1552bbc7623224e` (release 1.7.3). That project is MIT; the notice is in `src/motor/dados/NOTICE.md`. The engine itself is TypeScript. Nothing here starts a JVM, and nothing is deployed.
+
+`api/calcular.ts` is an optional Vercel-style handler. It is not deployed by this repository. `calcularOperacao` and `calcularHttp` are pure functions. They do not call AdvocaciaOS and they do not read a token.
+
+Where the office toolkit and the Receita calculator disagree on purpose, the case is written in [docs/DIVERGENCIAS.md](docs/DIVERGENCIAS.md): the prose calculation memory, the NCM link catalog, nominal rates supplied for 2026, the 2027–2033 IBS split used on the fee screen, and the fuel/mono treatments the Receita code itself still rejects.
 
 Local development uses the site root (`/`). The GitHub Pages build sets:
 
@@ -115,12 +141,14 @@ Simples Nacional “puro” does not get a DAS calculation. The tool shows a reg
 ## Architecture
 
 ```
-src/domain        calculator, diagnostic, reviewer, calendar (pure TypeScript)
+src/motor         CBS/IBS/IS engine, Receita rate tables, optional HTTP handler
+src/domain        fee calculator, diagnostic, reviewer, calendar (pure TypeScript)
 src/data          versioned parameters, clause templates, fictional demo records
 src/adapters      AdvocaciaOS interface, mock, and a production adapter that throws
 src/module        public exports a host application can import
 src/pages         Portuguese UI
 src/shell         demo frame around the module
+api/calcular.ts   optional serverless entry, not deployed
 ```
 
 The integration reference, not called from anywhere, is:
